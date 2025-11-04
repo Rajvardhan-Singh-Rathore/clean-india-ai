@@ -1,0 +1,98 @@
+<section class="mt-10 max-w-5xl mx-auto px-4">
+  <h2 class="text-3xl font-bold text-green-700 mb-6 text-center">All Reports</h2>
+
+  <!-- Map -->
+  <div id="map" class="h-[400px] rounded-lg border border-gray-300 shadow mb-8"></div>
+
+  <!-- Reports List -->
+  <ul class="space-y-6">
+    <% reports.forEach(r => { 
+        const label = (r.label || 'unknown').toUpperCase();
+        const isClean = label.includes('CLEAN');
+        const isDirty = label.includes('DIRTY');
+    %>
+      <li class="p-5 bg-white rounded-lg shadow border border-gray-200 hover:shadow-lg transition">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-semibold text-xl">
+            <% if (isClean) { %>
+              <span class="text-green-600">🟢 CLEAN</span>
+            <% } else if (isDirty) { %>
+              <span class="text-red-600">🔴 DIRTY</span>
+            <% } else { %>
+              <span class="text-gray-600"><%= label %></span>
+            <% } %>
+          </h3>
+          <p class="text-gray-500 text-sm">
+            Confidence: <%= (r.confidence || 0).toFixed(3) %>
+          </p>
+        </div>
+
+        <% if (r.imagePath) { %>
+          <img src="<%= r.imagePath %>" alt="Report Image"
+               class="w-48 h-32 object-cover rounded-md border mb-3">
+        <% } %>
+
+        <% if (r.lat && r.lon) { %>
+          <p class="text-sm text-gray-600 mb-1">
+            📍 <strong>Coords:</strong> <%= r.lat %>, <%= r.lon %>
+          </p>
+        <% } %>
+
+        <p class="text-gray-700">
+          📝 <strong>Notes:</strong> <%= r.notes || '-' %>
+        </p>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<!-- Map Script -->
+<script>
+  const reports = <%- JSON.stringify(reports) %>;
+
+  // Initialize map centered on India or first report if exists
+  const map = L.map('map').setView(
+    reports.length > 0 && reports[0].lat ? [reports[0].lat, reports[0].lon] : [20.5937, 78.9629],
+    reports.length > 0 && reports[0].lat ? 12 : 5
+  );
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Store markers by report ID for later lookup
+  const markers = {};
+
+  // Add markers for all reports
+  reports.forEach(r => {
+    if (r.lat && r.lon) {
+      const marker = L.marker([r.lat, r.lon]).addTo(map);
+      const popup = `
+        <b>${(r.label || 'unknown').toUpperCase()}</b><br/>
+        Confidence: ${(r.confidence || 0).toFixed(3)}<br/>
+        <img src="${r.imagePath}" class="w-28 mt-1 rounded-md border">
+      `;
+      marker.bindPopup(popup);
+      markers[r._id] = marker;
+    }
+  });
+
+  // ✅ Check if URL has ?focus=<reportId>
+  const params = new URLSearchParams(window.location.search);
+  const focusId = params.get("focus");
+
+  if (focusId && markers[focusId]) {
+    const marker = markers[focusId];
+    const { lat, lng } = marker.getLatLng();
+
+    // Fly to and open popup for that report
+    map.flyTo([lat, lng], 15, { duration: 2 });
+    marker.openPopup();
+  } else if (reports.length > 0 && reports[0].lat && reports[0].lon) {
+    // Default to latest report
+    const last = reports[0];
+    map.flyTo([last.lat, last.lon], 12, { duration: 1.5 });
+  }
+</script>
+

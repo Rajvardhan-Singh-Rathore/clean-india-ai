@@ -1,0 +1,9 @@
+body { font-family: Arial, sans-serif; margin: 12px; }
+nav { margin-bottom: 14px; }
+nav a { margin-right: 8px; text-decoration: none; }
+.flash { padding: 10px; margin-bottom: 12px; border-radius: 6px; }
+.flash.success { background: #e0f8e9; color: #064; }
+.flash.error { background: #fde2e2; color: #900; }
+img { display:block; margin-top:6px; }
+input, textarea { display:block; margin:6px 0 12px 0; padding:8px; width: 320px; max-width: 90%; }
+button { padding:8px 14px; }

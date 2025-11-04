@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clean India AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+  <!-- 🌿 Navbar -->
+  <nav class="bg-green-700 text-white px-6 py-3 shadow-md flex justify-between items-center rounded-full mx-3 my-7 w-[80%] translate-x-[12%]">
+    <!-- Logo / App Name -->
+    <div class="flex items-center space-x-2">
+      <span class="text-2xl font-bold tracking-wide">Clean India AI</span>
+    </div>
+
+    <!-- Links -->
+    <div class="flex items-center space-x-6">
+      <a href="/" class="hover:text-yellow-300 font-medium transition-colors">Home</a>
+
+      <% if (!user) { %>
+        <a href="/auth/register" class="hover:text-yellow-300 font-medium transition-colors">Register</a>
+        <a href="/auth/login" class="hover:text-yellow-300 font-medium transition-colors">Login</a>
+      <% } else { %>
+        <a href="/reports/upload" class="hover:text-yellow-300 font-medium transition-colors">Upload</a>
+        <a href="/reports/dashboard" class="hover:text-yellow-300 font-medium transition-colors">Dashboard</a>
+        <% if (user && user.role === 'authority') { %>
+          <a href="/reports/route" class="hover:text-yellow-300 font-medium transition-colors">Route Plan</a>
+        <% } %>  
+        <span class="ml-4 text-sm bg-green-800 px-3 py-1 rounded-lg">
+          Hello, <%= user.username %>
+          <a href="/auth/logout" class="ml-2 text-yellow-300 hover:text-white font-semibold">Logout</a>
+        </span>
+      <% } %>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="p-6">
+    <% if (success && success.length) { %>
+      <div class="bg-green-100 text-green-800 px-4 py-2 rounded-md mb-4 border border-green-300">
+        <%= success %>
+      </div>
+    <% } %>
+
+    <% if (error && error.length) { %>
+      <div class="bg-red-100 text-red-800 px-4 py-2 rounded-md mb-4 border border-red-300">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <%- body %>
+  </main>
+</body>
+</html>

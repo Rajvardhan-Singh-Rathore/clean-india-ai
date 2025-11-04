@@ -1,0 +1,65 @@
+<div class="bg-green-50 min-h-screen">
+  
+  <section class="max-w-5xl mx-auto mt-10 px-4">
+    <h1 class="text-3xl font-bold text-green-700 mb-6 text-center">Suggested Collection Route</h1>
+
+    <!-- List of stops -->
+    <% routePoints.forEach((r, i) => { %>
+      <div class="p-4 mb-5 bg-white rounded-lg shadow border border-gray-200">
+        <h2 class="text-xl font-semibold mb-2">
+          Step <%= i + 1 %>: <%= r.label.toUpperCase() %>
+        </h2>
+
+        <img src="<%= r.imagePath %>" class="w-64 h-40 object-cover rounded-md border mb-3">
+
+        <p>📍 <strong>Coords:</strong> <%= r.lat %>, <%= r.lon %></p>
+        <p>📝 <strong>Notes:</strong> <%= r.notes || '-' %></p>
+
+        <!-- ✅ Google Maps link -->
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<%= r.lat %>,<%= r.lon %>"
+          target="_blank"
+          class="inline-block mt-3 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+          🚗 Open in Google Maps
+        </a>
+
+        <!-- ✅ Mark Clean button -->
+        <form action="/reports/mark-clean/<%= r.id %>" method="POST" class="inline-block ml-3">
+          <button type="submit"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+            ✅ Mark Clean
+          </button>
+        </form>
+      </div>
+    <% }) %>
+
+
+    <!-- Map -->
+    <div id="map" class="h-[400px] rounded-lg border shadow mt-10"></div>
+    
+  </section>
+
+  <script>
+    const routePoints = <%- JSON.stringify(routePoints) %>;
+
+    if (routePoints.length > 0) {
+      const map = L.map('map').setView([routePoints[0].lat, routePoints[0].lon], 12);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      const latlngs = [];
+
+      routePoints.forEach((r, i) => {
+        const marker = L.marker([r.lat, r.lon]).addTo(map);
+        marker.bindPopup(`<b>Step ${i + 1}</b><br><img src="${r.imagePath}" class="w-24 rounded-md mt-2">`);
+        latlngs.push([r.lat, r.lon]);
+      });
+
+      // Draw connecting lines
+      L.polyline(latlngs, { color: 'blue' }).addTo(map);
+      map.fitBounds(latlngs);
+    }
+  </script>
+</div>
